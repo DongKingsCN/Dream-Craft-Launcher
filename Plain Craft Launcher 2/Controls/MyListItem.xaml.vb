@@ -18,7 +18,7 @@ Public Class MyListItem
             If _RectBack Is Nothing Then
                 Dim Rect As New Border With {
                     .Name = "RectBack",
-                    .CornerRadius = New CornerRadius(If(IsScaleAnimationEnabled OrElse Height > 40, 6, 0)),
+                    .CornerRadius = New CornerRadius(12),
                     .RenderTransform = If(IsScaleAnimationEnabled, New ScaleTransform(0.8, 0.8), Nothing),
                     .RenderTransformOrigin = New Point(0.5, 0.5),
                     .BorderThickness = New Thickness(GetWPFSize(1)),
@@ -26,8 +26,8 @@ Public Class MyListItem
                     .IsHitTestVisible = False,
                     .Opacity = 0
                 }
-                Rect.SetResourceReference(Border.BackgroundProperty, "ColorBrush7")
-                Rect.SetResourceReference(Border.BorderBrushProperty, "ColorBrush6")
+                Rect.SetResourceReference(Border.BackgroundProperty, "GlassListItemFill")
+                Rect.SetResourceReference(Border.BorderBrushProperty, "GlassStrokeSoft")
                 SetColumnSpan(Rect, 999)
                 SetRowSpan(Rect, 999)
                 Children.Insert(0, Rect)
@@ -93,7 +93,7 @@ Public Class MyListItem
         End Get
         Set
             _IsScaleAnimationEnabled = Value
-            If _RectBack IsNot Nothing Then RectBack.CornerRadius = New CornerRadius(If(Value, 6, 0))
+            If _RectBack IsNot Nothing Then RectBack.CornerRadius = New CornerRadius(If(Value, 12, 0))
         End Set
     End Property
     Private _IsScaleAnimationEnabled As Boolean = True
@@ -577,7 +577,7 @@ Public Class MyListItem
                                      Math.Max(MinPaddingRight, 5 + Buttons.Count * 25) - ColumnPaddingRight.Width.Value, Time * 0.3, Time * 0.7))
                 End If
                 Ani.AddRange({
-                             AaColor(RectBack, Border.BackgroundProperty, If(IsMouseDown, "ColorBrush6", "ColorBrushBg1"), Time),
+                             AaColor(RectBack, Border.BackgroundProperty, If(IsMouseDown, "GlassListItemPress", "GlassListItemHover"), Time),
                              AaOpacity(RectBack, 1 - RectBack.Opacity, Time,, New AniEaseOutFluent)
                          })
                 If IsScaleAnimationEnabled Then
@@ -597,7 +597,7 @@ Public Class MyListItem
                 Ani.Add(AaOpacity(RectBack, -RectBack.Opacity, Time))
                 If IsScaleAnimationEnabled Then
                     Ani.AddRange({
-                        AaColor(RectBack, Border.BackgroundProperty, If(IsMouseDown, "ColorBrush6", "ColorBrush7"), Time),
+                        AaColor(RectBack, Border.BackgroundProperty, If(IsMouseDown, "GlassListItemPress", "GlassListItemFill"), Time),
                         AaScaleTransform(Me, 1 - CType(RenderTransform, ScaleTransform).ScaleX, Time * 3,, New AniEaseOutFluent),
                         AaScaleTransform(RectBack, 0.996 - CType(RectBack.RenderTransform, ScaleTransform).ScaleX, Time,, New AniEaseOutFluent),
                         AaScaleTransform(RectBack, -0.246, 1,,, True)
@@ -613,7 +613,7 @@ Public Class MyListItem
                     ColumnPaddingRight.Width = New GridLength(Math.Max(MinPaddingRight, 5 + Buttons.Count * 25))
                 End If
                 '由于鼠标已经移入，所以直接实例化 RectBack
-                RectBack.Background = ColorBg1
+                RectBack.Background = New MyColor("#8CFFFFFF")
                 RectBack.Opacity = 1
                 RectBack.RenderTransform = New ScaleTransform(1, 1)
                 Me.RenderTransform = New ScaleTransform(1, 1)
@@ -625,7 +625,7 @@ Public Class MyListItem
                 Me.RenderTransform = New ScaleTransform(1, 1)
                 If _RectBack IsNot Nothing Then
                     If IsScaleAnimationEnabled Then RectBack.RenderTransform = New ScaleTransform(0.75, 0.75)
-                    RectBack.Background = Color7
+                    RectBack.Background = New MyColor("#59FFFFFF")
                     RectBack.Opacity = 0
                 End If
             End If

@@ -37,17 +37,17 @@ Public Class MyHint
     Private Sub UpdateUI() Handles Me.Loaded
         Select Case Theme
             Case Themes.Blue
-                Background = New MyColor("#d9ecff")
+                Background = New MyColor("#B3D9ECFF")
                 BorderBrush = New MyColor("#1172D4")
                 LabText.Foreground = New MyColor("#0F64B8")
                 BtnClose.Foreground = New MyColor("#0F64B8")
             Case Themes.Red
-                Background = New MyColor("#ffdddf")
+                Background = New MyColor("#B3FFDDDF")
                 BorderBrush = New MyColor("#d82929")
                 LabText.Foreground = New MyColor("#bf0b0b")
                 BtnClose.Foreground = New MyColor("#bf0b0b")
             Case Themes.Yellow
-                Background = New MyColor("#ffebd7")
+                Background = New MyColor("#B3FFEBD7")
                 BorderBrush = New MyColor("#f57a00")
                 LabText.Foreground = New MyColor("#d86c00")
                 BtnClose.Foreground = New MyColor("#d86c00")

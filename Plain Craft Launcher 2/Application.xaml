@@ -63,7 +63,45 @@
             <SolidColorBrush x:Key="ColorBrushWhite" Color="#ffffff" />
             <SolidColorBrush x:Key="ColorBrushTransparent" Color="Transparent" />
             <SolidColorBrush x:Key="ColorBrushSemiTransparent">#01eaf2fe</SolidColorBrush>
-            <SolidColorBrush x:Key="ColorBrushBackgroundTransparentSidebar" Color="#F1FFFFFF" />
+            <SolidColorBrush x:Key="ColorBrushBackgroundTransparentSidebar" Color="#B8FFFFFF" />
+
+            <!-- 液态玻璃材质（静态纯色资源可用于 AaColor 动画，渐变资源不参与动画） -->
+            <SolidColorBrush x:Key="GlassButtonFill" Color="#6BFFFFFF" />
+            <SolidColorBrush x:Key="GlassButtonFillHover" Color="#A6FFFFFF" />
+            <SolidColorBrush x:Key="GlassButtonBorder" Color="#B8FFFFFF" />
+            <SolidColorBrush x:Key="GlassButtonFillPrimary" Color="#D93B82F6" />
+            <SolidColorBrush x:Key="GlassButtonFillPrimaryHover" Color="#F23B82F6" />
+            <SolidColorBrush x:Key="GlassButtonBorderPrimary" Color="#E6FFFFFF" />
+            <SolidColorBrush x:Key="GlassListItemFill" Color="#59FFFFFF" />
+            <SolidColorBrush x:Key="GlassListItemHover" Color="#8CFFFFFF" />
+            <SolidColorBrush x:Key="GlassListItemPress" Color="#B3FFFFFF" />
+            <SolidColorBrush x:Key="GlassControlFill" Color="#8CFFFFFF" />
+            <SolidColorBrush x:Key="GlassControlFillHover" Color="#B3FFFFFF" />
+            <SolidColorBrush x:Key="GlassStroke" Color="#D9FFFFFF" />
+            <SolidColorBrush x:Key="GlassStrokeSoft" Color="#66FFFFFF" />
+            <SolidColorBrush x:Key="GlassPopupFill" Color="#F7FFFFFF" />
+            <SolidColorBrush x:Key="GlassTooltipFill" Color="#F0FFFFFF" />
+            <SolidColorBrush x:Key="GlassScrollThumb" Color="#8CFFFFFF" />
+            <SolidColorBrush x:Key="GlassShadowColor" Color="#3A2E4A73" />
+
+            <LinearGradientBrush x:Key="GlassCardFill" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#BFFFFFFF" Offset="0" />
+                <GradientStop Color="#94FFFFFF" Offset="0.45" />
+                <GradientStop Color="#75FFFFFF" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="GlassCardBorder" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F2FFFFFF" Offset="0" />
+                <GradientStop Color="#8CFFFFFF" Offset="0.45" />
+                <GradientStop Color="#3DFFFFFF" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="GlassPanelFill" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#F2FFFFFF" Offset="0" />
+                <GradientStop Color="#E6FFFFFF" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="GlassTitleSheen" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#8CFFFFFF" Offset="0" />
+                <GradientStop Color="#00FFFFFF" Offset="1" />
+            </LinearGradientBrush>
 
             <!-- Window -->
             <Style TargetType="{x:Type Window}" x:Key="MyWindow">
@@ -138,8 +176,8 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Thumb">
-                            <Border Background="{StaticResource ColorBrushSemiTransparent}" SnapsToDevicePixels="True">
-                                <Border Background="{TemplateBinding Foreground}" CornerRadius="3" Margin="2" />
+                            <Border Background="{StaticResource GlassStrokeSoft}" SnapsToDevicePixels="True" CornerRadius="4">
+                                <Border Background="{TemplateBinding Foreground}" CornerRadius="4" Margin="2" Opacity="0.7" />
                             </Border>
                         </ControlTemplate>
                     </Setter.Value>
@@ -240,7 +278,8 @@
             <!-- TextBox -->
             <Style TargetType="local:MyTextBox">
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="Background" Value="{StaticResource ColorBrushHalfWhite}" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Background" Value="{StaticResource GlassControlFill}" />
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="SelectionBrush" Value="{DynamicResource ColorBrush3}" />
                 <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}" />
@@ -256,7 +295,7 @@
                 <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
                 <Setter Property="UndoLimit" Value="15" />
                 <Setter Property="MaxLength" Value="1000" />
-                <Setter Property="BorderBrush" Value="{DynamicResource ColorBrushBg0}" />
+                <Setter Property="BorderBrush" Value="{StaticResource GlassStroke}" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="local:MyTextBox">
@@ -273,8 +312,21 @@
                                 <Border Margin="{TemplateBinding Padding}" IsHitTestVisible="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" BorderThickness="0">
                                     <TextBlock x:Name="labHint" Foreground="{StaticResource ColorBrushGray4}" Margin="7,0,0,0" Padding="{TemplateBinding BorderThickness}" FontSize="{TemplateBinding FontSize}" FontFamily="Resources/#PCL English, Microsoft YaHei UI" />
                                 </Border>
-                                <TextBlock Grid.Row="1" x:Name="labWrong" Height="0" Foreground="{TemplateBinding BorderBrush}" Padding="0,4,0,0" Margin="0,0,0,-3" />
+                                <TextBlock Grid.Row="1" x:Name="labWrong" Height="0" Foreground="{DynamicResource ColorBrushRedDark}" Padding="0,4,0,0" Margin="0,0,0,-3" />
                             </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource ColorBrush4}" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                    <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource ColorBrush3}" />
+                                    <Setter TargetName="border" Property="Background" Value="{StaticResource GlassControlFillHover}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource GlassStrokeSoft}" />
+                                    <Setter TargetName="border" Property="Background" Value="{StaticResource ColorBrushGray6}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -285,8 +337,8 @@
                 <Setter Property="VerticalContentAlignment" Value="Top" />
                 <Setter Property="SelectionBrush" Value="{DynamicResource ColorBrush3}" />
                 <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}" />
-                <Setter Property="Background" Value="{StaticResource ColorBrushHalfWhite}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource ColorBrushBg0}" />
+                <Setter Property="Background" Value="{StaticResource GlassControlFill}" />
+                <Setter Property="BorderBrush" Value="{StaticResource GlassStroke}" />
                 <Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
                 <Setter Property="HorizontalContentAlignment" Value="Left"/>
                 <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -294,26 +346,25 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="PasswordBox">
-                            <Border x:Name="border" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" Padding="0" SnapsToDevicePixels="True" CornerRadius="3">
+                            <Border x:Name="border" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" Padding="0" SnapsToDevicePixels="True" CornerRadius="12">
                                 <local:MyScrollViewer x:Name="PART_ContentHost" Margin="4.5,4.5,0,4.5" HorizontalScrollBarVisibility="Hidden" RenderOptions.ClearTypeHint="Enabled" SnapsToDevicePixels="True"/>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Trigger.Setters>
-                                        <Setter Property="BorderBrush" Value="{StaticResource ColorBrushGray5}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeSoft}" />
                                         <Setter Property="Background" Value="{StaticResource ColorBrushGray6}" />
                                     </Trigger.Setters>
                                 </Trigger>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Trigger.Setters>
                                         <Setter Property="BorderBrush" Value="{DynamicResource ColorBrush4}" />
-                                        <Setter Property="Background" Value="{DynamicResource ColorBrush7}" />
                                     </Trigger.Setters>
                                 </Trigger>
                                 <Trigger Property="IsFocused" Value="True">
                                     <Trigger.Setters>
                                         <Setter Property="BorderBrush" Value="{DynamicResource ColorBrush3}" />
-                                        <Setter Property="Background" Value="{DynamicResource ColorBrush7}" />
+                                        <Setter Property="Background" Value="{StaticResource GlassControlFillHover}" />
                                     </Trigger.Setters>
                                 </Trigger>
                             </ControlTemplate.Triggers>
@@ -336,8 +387,8 @@
             <Style TargetType="local:MyComboBox">
                 <Setter Property="OverridesDefaultStyle" Value="True" />
                 <Setter Property="SnapsToDevicePixels" Value="True" />
-                <Setter Property="Foreground" Value="{DynamicResource ColorBrushBg0}" />
-                <Setter Property="Background" Value="{StaticResource ColorBrushHalfWhite}" />
+                <Setter Property="Foreground" Value="{DynamicResource ColorBrush4}" />
+                <Setter Property="Background" Value="{StaticResource GlassControlFill}" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="MaxDropDownHeight" Value="320" />
@@ -345,7 +396,7 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="ComboBox">
                             <Grid>
-                                <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="3" BorderThickness="1" BorderBrush="{TemplateBinding Foreground}" />
+                                <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" BorderThickness="1" BorderBrush="{TemplateBinding Foreground}" />
                                 <ToggleButton Margin="0,0,1.5,0" Foreground="{TemplateBinding Foreground}" IsTabStop="False" SnapsToDevicePixels="False" Focusable="False" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press" />
                                 <ContentPresenter x:Name="PART_Content" Margin="8.5,0,21.5,0" IsHitTestVisible="False" VerticalAlignment="Center"
                                                   Content="{TemplateBinding SelectionBoxItem}" 
@@ -353,8 +404,8 @@
                                                   ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
                                 <Popup x:Name="PART_Popup" SnapsToDevicePixels="True" VerticalOffset="-1.5" AllowsTransparency="True" IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Placement="Bottom" PopupAnimation="Fade">
                                     <Grid x:Name="PanPopup">
-                                        <Border Background="White" CornerRadius="3" />
-                                        <Border x:Name="dropDownBorder" CornerRadius="3" BorderBrush="{TemplateBinding Foreground}" BorderThickness="1" Width="{TemplateBinding Width}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                        <Border Background="{StaticResource GlassPopupFill}" CornerRadius="12" />
+                                        <Border x:Name="dropDownBorder" CornerRadius="12" BorderBrush="{StaticResource GlassStroke}" BorderThickness="1" Width="{TemplateBinding Width}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                             <local:MyScrollViewer x:Name="DropDownScrollViewer" PanningMode="VerticalOnly" SnapsToDevicePixels="False" Style="{StaticResource ScrollViewerFullMargin}" ScrollViewer.CanContentScroll="False" VerticalScrollBarVisibility="Auto">
                                                 <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained" />
                                             </local:MyScrollViewer>
@@ -378,13 +429,13 @@
                             <Setter.Value>
                                 <ControlTemplate TargetType="ComboBox">
                                     <Grid>
-                                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="3" BorderThickness="1" BorderBrush="{TemplateBinding Foreground}" />
+                                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" BorderThickness="1" BorderBrush="{TemplateBinding Foreground}" />
                                         <ToggleButton Margin="0,0,1.5,0" Foreground="{TemplateBinding Foreground}" IsTabStop="False" SnapsToDevicePixels="False" Focusable="False" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press" />
                                         <local:MyTextBox x:Name="PART_EditableTextBox" BorderThickness="0" Margin="1.5,0,21.5,0" Padding="0" Background="{x:Null}" />
                                         <Popup x:Name="PART_Popup" SnapsToDevicePixels="True" VerticalOffset="-1.5" AllowsTransparency="True" IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Placement="Bottom" PopupAnimation="Fade">
                                             <Grid x:Name="PanPopup">
-                                                <Border Background="White" CornerRadius="3" />
-                                                <Border x:Name="dropDownBorder" SnapsToDevicePixels="False" CornerRadius="3" BorderBrush="{TemplateBinding Foreground}" BorderThickness="1" Width="{TemplateBinding Width}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                                <Border Background="{StaticResource GlassPopupFill}" CornerRadius="12" />
+                                                <Border x:Name="dropDownBorder" SnapsToDevicePixels="False" CornerRadius="12" BorderBrush="{StaticResource GlassStroke}" BorderThickness="1" Width="{TemplateBinding Width}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                                     <local:MyScrollViewer x:Name="DropDownScrollViewer" Style="{StaticResource ScrollViewerFullMargin}" ScrollViewer.CanContentScroll="False" VerticalScrollBarVisibility="Auto">
                                                         <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained" />
                                                     </local:MyScrollViewer>
@@ -482,11 +533,11 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ContextMenu">
-                            <Border BorderBrush="{DynamicResource ColorBrush1}" BorderThickness="1" CornerRadius="3" Background="White" Margin="0,0,4,4" SnapsToDevicePixels="True">
+                            <Border BorderBrush="{StaticResource GlassStroke}" BorderThickness="1" CornerRadius="12" Background="{StaticResource GlassPopupFill}" Margin="0,0,4,4" SnapsToDevicePixels="True">
                                 <Border.Effect>
-                                    <DropShadowEffect Opacity="0.4" BlurRadius="4" ShadowDepth="2" />
+                                    <DropShadowEffect Opacity="0.24" BlurRadius="12" ShadowDepth="3" RenderingBias="Performance" />
                                 </Border.Effect>
-                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" Margin="0.5"/>
+                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" Margin="4"/>
                             </Border>
                         </ControlTemplate>
                     </Setter.Value>
@@ -516,6 +567,26 @@
                                     <Setter TargetName="Icon" Property="Visibility" Value="Hidden"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ToolTip -->
+            <Style TargetType="ToolTip">
+                <Setter Property="OverridesDefaultStyle" Value="True" />
+                <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Padding" Value="9,6" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToolTip">
+                            <Border Background="{StaticResource GlassTooltipFill}" BorderBrush="{StaticResource GlassStroke}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                                <Border.Effect>
+                                    <DropShadowEffect Opacity="0.16" BlurRadius="10" ShadowDepth="2" RenderingBias="Performance" />
+                                </Border.Effect>
+                                <ContentPresenter />
+                            </Border>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>

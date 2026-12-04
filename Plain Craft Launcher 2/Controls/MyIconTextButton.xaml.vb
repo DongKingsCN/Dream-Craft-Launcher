@@ -97,14 +97,14 @@ Public Class MyIconTextButton
                     Case ColorState.Black
                         If IsMouseDown Then
                             '按下
-                            AniStart(AaColor(Me, BackgroundProperty, "ColorBrush6", 70), "MyIconTextButton Color " & Uuid)
+                            AniStart(AaColor(Me, BackgroundProperty, "GlassListItemPress", 70), "MyIconTextButton Color " & Uuid)
                         ElseIf IsMouseOver Then
                             '指向
                             AniStart({
                                 AaColor(ShapeLogo, Shapes.Path.FillProperty, "ColorBrush3", AnimationTimeOfMouseIn),
                                 AaColor(LabText, TextBlock.ForegroundProperty, "ColorBrush3", AnimationTimeOfMouseIn)
                             }, "MyIconTextButton Checked " & Uuid)
-                            AniStart(AaColor(Me, BackgroundProperty, "ColorBrushBg1", AnimationTimeOfMouseIn), "MyIconTextButton Color " & Uuid)
+                            AniStart(AaColor(Me, BackgroundProperty, "GlassButtonFillHover", AnimationTimeOfMouseIn), "MyIconTextButton Color " & Uuid)
                         ElseIf IsEnabled Then
                             '正常
                             AniStart({
@@ -123,14 +123,14 @@ Public Class MyIconTextButton
                     Case ColorState.Highlight
                         If IsMouseDown Then
                             '按下
-                            AniStart(AaColor(Me, BackgroundProperty, "ColorBrush6", 70), "MyIconTextButton Color " & Uuid)
+                            AniStart(AaColor(Me, BackgroundProperty, "GlassListItemPress", 70), "MyIconTextButton Color " & Uuid)
                         ElseIf IsMouseOver Then
                             '指向
                             AniStart({
                                 AaColor(ShapeLogo, Shapes.Path.FillProperty, "ColorBrush3", AnimationTimeOfMouseIn),
                                 AaColor(LabText, TextBlock.ForegroundProperty, "ColorBrush3", AnimationTimeOfMouseIn)
                             }, "MyIconTextButton Checked " & Uuid)
-                            AniStart(AaColor(Me, BackgroundProperty, "ColorBrushBg1", AnimationTimeOfMouseIn), "MyIconTextButton Color " & Uuid)
+                            AniStart(AaColor(Me, BackgroundProperty, "GlassButtonFillHover", AnimationTimeOfMouseIn), "MyIconTextButton Color " & Uuid)
                         ElseIf IsEnabled Then
                             '正常
                             AniStart({

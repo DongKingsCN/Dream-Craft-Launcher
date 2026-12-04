@@ -110,27 +110,61 @@ Friend Module ModSecret
         RunInUi(
         Sub()
             If Not FrmMain.IsLoaded Then Return
-            '顶部条背景
-            Dim Brush = New LinearGradientBrush With {.EndPoint = New Point(1, 0), .StartPoint = New Point(0, 0)}
+            '顶部条背景：半透明主题色玻璃
             Dim Deltas = ColorHueTopbarDelta.Switch(Function(d) New Integer() {-d, 0, d}, Function(d) d)
-            Brush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor().FromHSL2(ColorHue + Deltas(0), ColorSat, 48 + ColorLightAdjust)})
-            Brush.GradientStops.Add(New GradientStop With {.Offset = 0.5, .Color = New MyColor().FromHSL2(ColorHue + Deltas(1), ColorSat, 54 + ColorLightAdjust)})
-            Brush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor().FromHSL2(ColorHue + Deltas(2), ColorSat, 48 + ColorLightAdjust)})
-            FrmMain.PanTitle.Background = Brush
-            FrmMain.PanTitle.Background.Freeze()
-            '主页面背景
+            Dim TitleBrush = New LinearGradientBrush With {.EndPoint = New Point(1, 0), .StartPoint = New Point(0, 0)}
+            TitleBrush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor(238, New MyColor().FromHSL2(ColorHue + Deltas(0), ColorSat * 0.9, 54 + ColorLightAdjust))})
+            TitleBrush.GradientStops.Add(New GradientStop With {.Offset = 0.5, .Color = New MyColor(238, New MyColor().FromHSL2(ColorHue + Deltas(1), ColorSat * 0.9, 60 + ColorLightAdjust))})
+            TitleBrush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor(238, New MyColor().FromHSL2(ColorHue + Deltas(2), ColorSat * 0.9, 54 + ColorLightAdjust))})
+            TitleBrush.Freeze()
+            FrmMain.PanTitle.Background = TitleBrush
+
+            '左侧栏：玻璃面板
+            Dim SidebarBrush = New LinearGradientBrush With {.EndPoint = New Point(0, 1), .StartPoint = New Point(0, 0)}
+            SidebarBrush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = Color.FromArgb(168, 255, 255, 255)})
+            SidebarBrush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = Color.FromArgb(112, 255, 255, 255)})
+            SidebarBrush.Freeze()
+            FrmMain.RectLeftBackground.Background = SidebarBrush
+
+            '主页面背景：浅色极光壁纸
             If Settings.Get(Of Boolean)("UiBackgroundColorful") Then
-                Brush = New LinearGradientBrush With {.EndPoint = New Point(0.1, 1), .StartPoint = New Point(0.9, 0)}
-                Brush.GradientStops.Add(New GradientStop With {.Offset = -0.1, .Color = New MyColor().FromHSL2(ColorHue - 15, ColorSat * 0.8, 91)})
-                Brush.GradientStops.Add(New GradientStop With {.Offset = 0.4, .Color = New MyColor().FromHSL2(ColorHue, ColorSat * 0.8, 91)})
-                Brush.GradientStops.Add(New GradientStop With {.Offset = 1.1, .Color = New MyColor().FromHSL2(ColorHue + 15, ColorSat * 0.8, 91)})
-                FrmMain.PanForm.Background = Brush
+                FrmMain.Aurora1.Fill = CreateAuroraBrush(0.12, 0.08, 1.05, New MyColor(220, New MyColor().FromHSL2(ColorHue, 78, 81)))
+                FrmMain.Aurora2.Fill = CreateAuroraBrush(0.88, 0.18, 0.95, New MyColor(190, New MyColor().FromHSL2(ColorHue + 42, 72, 84)))
+                FrmMain.Aurora3.Fill = CreateAuroraBrush(0.78, 0.96, 1.0, New MyColor(165, New MyColor().FromHSL2(ColorHue - 48, 70, 86)))
+                FrmMain.Aurora4.Fill = CreateAuroraBrush(0.32, 1.02, 0.85, New MyColor(140, New MyColor().FromHSL2(ColorHue + 88, 62, 89)))
+                Dim BaseBrush = New LinearGradientBrush With {.EndPoint = New Point(0.2, 1), .StartPoint = New Point(0.8, 0)}
+                BaseBrush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = Color.FromRgb(248, 251, 255)})
+                BaseBrush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = Color.FromRgb(233, 241, 252)})
+                BaseBrush.Freeze()
+                FrmMain.PanForm.Background = BaseBrush
             Else
-                FrmMain.PanForm.Background = New MyColor(245, 245, 245)
+                FrmMain.Aurora1.Fill = Nothing
+                FrmMain.Aurora2.Fill = Nothing
+                FrmMain.Aurora3.Fill = Nothing
+                FrmMain.Aurora4.Fill = Nothing
+                FrmMain.PanForm.Background = New MyColor(245, 246, 249)
+                FrmMain.PanForm.Background.Freeze()
             End If
-            FrmMain.PanForm.Background.Freeze()
         End Sub)
     End Sub
+
+    ''' <summary>
+    ''' 生成一个用于极光壁纸的径向渐变光斑。
+    ''' </summary>
+    Private Function CreateAuroraBrush(CenterX As Double, CenterY As Double, Radius As Double, Tint As MyColor) As RadialGradientBrush
+        Dim Brush As New RadialGradientBrush With {
+            .Center = New Point(CenterX, CenterY),
+            .GradientOrigin = New Point(CenterX, CenterY),
+            .RadiusX = Radius,
+            .RadiusY = Radius,
+            .MappingMode = BrushMappingMode.RelativeToBoundingBox
+        }
+        Brush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = CType(Tint, Color)})
+        Brush.GradientStops.Add(New GradientStop With {.Offset = 0.55, .Color = CType(New MyColor(Tint.A * 0.5, Tint), Color)})
+        Brush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = CType(New MyColor(0, Tint), Color)})
+        Brush.Freeze()
+        Return Brush
+    End Function
     Friend Sub ThemeCheckAll(EffectSetup As Boolean)
     End Sub
     Friend Function ThemeCheckOne(Id As Integer) As Boolean

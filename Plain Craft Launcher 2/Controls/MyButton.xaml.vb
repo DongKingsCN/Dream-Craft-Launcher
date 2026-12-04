@@ -41,6 +41,9 @@ Public Class MyButton
         Set(value As ColorState)
             _ColorType = value
             RefreshColor()
+            If PanFore IsNot Nothing AndAlso Not IsMouseOver Then
+                PanFore.SetResourceReference(BackgroundProperty, If(value = ColorState.Highlight, "GlassButtonFillPrimary", "GlassButtonFill"))
+            End If
         End Set
     End Property
     Public Enum ColorState
@@ -67,6 +70,18 @@ Public Class MyButton
             PanFore.RenderTransform = value
         End Set
     End Property
+
+    '玻璃胶囊
+    Private Sub Button_Loaded() Handles Me.Loaded
+        If Not IsMouseOver Then
+            PanFore.SetResourceReference(BackgroundProperty, If(_ColorType = ColorState.Highlight, "GlassButtonFillPrimary", "GlassButtonFill"))
+        End If
+    End Sub
+    Private Sub Button_SizeChanged() Handles Me.SizeChanged
+        Dim Radius As Double = Math.Max(6, ActualHeight / 2)
+        PanFore.CornerRadius = New CornerRadius(Radius)
+        PanGloss.CornerRadius = New CornerRadius(Math.Max(5, Radius - 1))
+    End Sub
 
     '自定义事件
     Private Const AnimationColorIn As Integer = 100
@@ -135,6 +150,20 @@ Public Class MyButton
                 End If
 
             End If
+
+            '文字颜色随配色方案变化，避免依赖 BorderBrush（玻璃描边为白色）
+            If Not IsEnabled Then
+                LabText.SetResourceReference(TextBlock.ForegroundProperty, "ColorBrushGray3")
+            Else
+                Select Case ColorType
+                    Case ColorState.Highlight
+                        LabText.SetResourceReference(TextBlock.ForegroundProperty, "ColorBrushWhite")
+                    Case ColorState.Red
+                        LabText.SetResourceReference(TextBlock.ForegroundProperty, "ColorBrushRedDark")
+                    Case Else
+                        LabText.SetResourceReference(TextBlock.ForegroundProperty, If(IsMouseOver, "ColorBrush2", "ColorBrush1"))
+                End Select
+            End If
         Catch ex As Exception
             Logger.Warn(ex, "刷新按钮颜色出错")
         End Try
@@ -157,7 +186,16 @@ Public Class MyButton
                  }, "MyButton Scale " & Uuid)
     End Sub
     Private Sub Button_MouseEnter() Handles Me.MouseEnter
-        AniStart(AaColor(PanFore, BackgroundProperty, If(_ColorType = ColorState.Red, "ColorBrushRedBack", "ColorBrush7"), AnimationColorIn), "MyButton Background " & Uuid)
+        Dim FillKey As String
+        Select Case _ColorType
+            Case ColorState.Red
+                FillKey = "ColorBrushRedBack"
+            Case ColorState.Highlight
+                FillKey = "GlassButtonFillPrimaryHover"
+            Case Else
+                FillKey = "GlassButtonFillHover"
+        End Select
+        AniStart(AaColor(PanFore, BackgroundProperty, FillKey, AnimationColorIn), "MyButton Background " & Uuid)
     End Sub
     Private Sub Button_MouseUp() Handles Me.MouseLeftButtonUp
         If Not IsMouseDown Then Return
@@ -167,7 +205,7 @@ Public Class MyButton
            }, "MyButton Scale " & Uuid)
     End Sub
     Private Sub Button_MouseLeave() Handles Me.MouseLeave
-        AniStart(AaColor(PanFore, BackgroundProperty, "ColorBrushHalfWhite", AnimationColorOut), "MyButton Background " & Uuid)
+        AniStart(AaColor(PanFore, BackgroundProperty, If(_ColorType = ColorState.Highlight, "GlassButtonFillPrimary", "GlassButtonFill"), AnimationColorOut), "MyButton Background " & Uuid)
         If Not IsMouseDown Then Return
         IsMouseDown = False
         AniStart(AaScaleTransform(PanFore, 1 - CType(PanFore.RenderTransform, ScaleTransform).ScaleX, 800,, New AniEaseOutFluent(AniEasePower.Strong)), "MyButton Scale " & Uuid)
