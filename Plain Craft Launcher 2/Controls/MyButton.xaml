@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              FocusVisualStyle="{x:Null}" x:Name="PanBack"
              Focusable="True" UseLayoutRounding="False" SnapsToDevicePixels="False" Background="{StaticResource ColorBrushSemiTransparent}">
-    <Border CornerRadius="18" x:Name="PanFore" BorderThickness="1" BorderBrush="{StaticResource GlassRim}" RenderTransformOrigin="0.5,0.5" Background="{StaticResource GlassButtonFill}">
+    <Border CornerRadius="18" x:Name="PanFore" BorderThickness="1" BorderBrush="{StaticResource GlassButtonBorder}" RenderTransformOrigin="0.5,0.5" Background="{StaticResource GlassButtonFill}">
         <Border.RenderTransform>
             <ScaleTransform />
         </Border.RenderTransform>
