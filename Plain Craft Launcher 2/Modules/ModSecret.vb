@@ -72,6 +72,7 @@ Friend Module ModSecret
             Dim ThemeId As Integer = If(NewTheme >= 0, NewTheme, Settings.Get(Of Integer)("UiLauncherTheme"))
             If NewTheme >= 0 Then ThemeNow = NewTheme
             ApplyThemePreset(ThemeId)
+            Logger.Info($"应用主题预设：{ThemeId}，色相 {ColorHue}，饱和度 {ColorSat}")
 
             Color1 = New MyColor().FromHSL2(ColorHue, ColorSat * 0.2, 25 + ColorLightAdjust * 0.3)
             Color2 = New MyColor().FromHSL2(ColorHue, ColorSat, 45 + ColorLightAdjust)
@@ -402,7 +403,7 @@ Friend Module ModSecret
     ''' EasyTier 使用公共节点；下载源为 EasyTier 官方 GitHub Release。
     ''' </summary>
     Friend Function CreateFallbackServerConfig() As JObject
-        Const Json As String = "{""Link"":{""EasyTierVersion"":1,""Argument"":""--no-tun"",""Downloads"":[""https://github.com/EasyTier/EasyTier/releases/download/v2.6.4/easytier-windows-{arch}-v2.6.4.zip""],""DiscoverPeerId"":94,""DiscoverPeer"":""tcp://mc1.easytier.cn:55558"",""Peers"":[""tcp://mc1.easytier.cn:55558"",""tcp://public.easytier.cn:11010"",""udp://public.easytier.cn:11010"",""tcp://public.easytier.top:11010"",""udp://public.easytier.top:11010""],""RandomPeer"":2,""MandatoryPeers"":[],""PeersBlackList"":[]}}"
+        Const Json As String = "{""Link"":{""EasyTierVersion"":1,""Argument"":""--no-tun"",""Downloads"":[""https://github.com/EasyTier/EasyTier/releases/download/v2.6.4/easytier-windows-{arch}-v2.6.4.zip""],""DiscoverPeerId"":0,""DiscoverPeer"":""tcp://jianstudio.cn:11010"",""Peers"":[""tcp://jianstudio.cn:11010"",""tcp://web.sitmc.club:11010"",""tcp://mc1.easytier.cn:55558""],""RandomPeer"":0,""MandatoryPeers"":[],""PeersBlackList"":[]}}"
         Return JObject.Parse(Json)
     End Function
 

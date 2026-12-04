@@ -608,16 +608,14 @@ Public Class PageLinkMain
     ''' 获取公共节点列表。EasyTier 社区节点的证书可能不被系统信任，这里仅对该请求跳过证书校验，并在结束后恢复。
     ''' </summary>
     Private Function RequestNodeList(ByRef IsFallbackRawList As Boolean) As JObject
+        ' uptime.easytier.cn 已无法解析，直接尝试 CDN 缓存；失败时回退到内置公共节点
         Dim OldCallback = ServicePointManager.ServerCertificateValidationCallback
         Try
             ServicePointManager.ServerCertificateValidationCallback = Function(sender, cert, chain, errors) True
-            Try
-                Return NetRequestByClient("https://uptime.easytier.cn/api/nodes?page=1&per_page=1000", RequireJson:=True).DeserializeJson()
-            Catch exx As Exception
-                Logger.Warn(exx, "从源站获取节点列表失败，将使用 CDN 缓存")
-                IsFallbackRawList = True
-                Return NetRequestByClient("https://easytier.meloong.com/?page=1&per_page=1000", RequireJson:=True).DeserializeJson()
-            End Try
+            IsFallbackRawList = True
+            Return NetRequestByClient("https://easytier.meloong.com/?page=1&per_page=1000", RequireJson:=True,
+                                      SimulateBrowserHeaders:=True,
+                                      Headers:=New String(,) {{"Cache-Control", "no-cache"}}).DeserializeJson()
         Finally
             ServicePointManager.ServerCertificateValidationCallback = OldCallback
         End Try
@@ -687,7 +685,7 @@ ForcedPass:
             End If
         Catch ex As Exception
             ex.ThrowIfCanceled()
-            Logger.Error(ex, "获取节点列表失败，联机质量可能受到影响", LogBehavior.Toast)
+            Logger.Warn(ex, "获取节点列表失败，将使用内置公共节点")
             FinalPeers.AddRange(ServerConfig("Link")("Peers").Select(Function(p) p.ToString))
             If FinalDiscoverID <= 0 Then
                 FinalPeers.Add(FallbackDiscoverAddress)
