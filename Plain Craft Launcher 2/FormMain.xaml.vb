@@ -303,7 +303,11 @@ Public Class FormMain
                 Settings.Set("LaunchArgumentIndieV2", Settings.GetDefault("LaunchArgumentIndieV2"))
             End If
         End If
-        '刷新主题
+        '恢复联机入口（旧版本曾强制隐藏）
+        Settings.Set("UiHiddenPageLink", False)
+        Settings.Set("UiHiddenSetupLink", False)
+        '检测界面性能并刷新主题
+        DetectGlassQuality()
         ThemeCheckAll(False)
         ThemeRefresh(Settings.Get(Of Integer)("UiLauncherTheme"))
         '注册拖拽事件（不能直接加 Handles，否则没用；#6340）
@@ -888,7 +892,7 @@ Public Class FormMain
             Logger.Error(ex, "切回窗口时出错")
         End Try
         '读取剪贴板，自动加入联机房间
-        Return 'TODO: 联机复活赛
+        '联机功能已恢复
         If PageLinkMain.LinkState <> PageLinkMain.LinkStates.Waiting Then Return '已启动联机
         If PageCurrent = PageType.Link Then Return '已在联机界面
         Dim Code = ClipboardGetText() : If Code Is Nothing Then Return '剪贴板无文本

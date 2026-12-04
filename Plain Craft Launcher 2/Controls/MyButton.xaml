@@ -3,12 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              FocusVisualStyle="{x:Null}" x:Name="PanBack"
              Focusable="True" UseLayoutRounding="False" SnapsToDevicePixels="False" Background="{StaticResource ColorBrushSemiTransparent}">
-    <Border CornerRadius="18" x:Name="PanFore" BorderThickness="1" BorderBrush="{StaticResource GlassButtonBorder}" RenderTransformOrigin="0.5,0.5" Background="{StaticResource GlassButtonFill}">
+    <Border CornerRadius="18" x:Name="PanFore" BorderThickness="1" BorderBrush="{StaticResource GlassRim}" RenderTransformOrigin="0.5,0.5" Background="{StaticResource GlassButtonFill}">
         <Border.RenderTransform>
             <ScaleTransform />
         </Border.RenderTransform>
         <Grid>
-            <Border x:Name="PanGloss" CornerRadius="17" IsHitTestVisible="False" Background="{StaticResource GlassTitleSheen}" Opacity="0.45" />
+            <!-- 仅保留 1px 内缘高光与下缘暗线，避免整块泛光 -->
+            <Border x:Name="PanHighlight" CornerRadius="17" BorderThickness="0,1,0,0" BorderBrush="{StaticResource GlassButtonBorderHighlight}" Margin="1,1,1,0" IsHitTestVisible="False" />
+            <Border x:Name="PanInnerShadow" CornerRadius="17" BorderThickness="0,0,0,1" BorderBrush="{StaticResource GlassButtonInnerShadow}" Margin="1,0,1,1" IsHitTestVisible="False" />
             <TextBlock TextOptions.TextFormattingMode="Display" SnapsToDevicePixels="True" TextTrimming="None" HorizontalAlignment="Center" x:Name="LabText" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Foreground="{DynamicResource ColorBrush1}" FontSize="13" IsHitTestVisible="False">
                 <TextBlock.RenderTransform>
                     <ScaleTransform />

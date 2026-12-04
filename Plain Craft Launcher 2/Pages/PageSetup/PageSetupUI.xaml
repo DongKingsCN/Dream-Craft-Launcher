@@ -155,6 +155,24 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Title="界面性能" Margin="0,0,0,15">
+                <StackPanel Margin="25,40,25,18">
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                               Text="液态玻璃会根据电脑配置自动选择性能等级；手动切换后需要重启启动器才能完全生效。" />
+                    <Grid Margin="-1,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <local:MyRadioBox Text="自动" Height="22" local:SettingService.Key="UiGlassQuality" local:SettingService.Value="-1" Grid.Column="0" ToolTip="根据 GPU 等级、CPU 核心数与内存自动选择" />
+                        <local:MyRadioBox Text="省电" Height="22" local:SettingService.Key="UiGlassQuality" local:SettingService.Value="0" Grid.Column="1" ToolTip="纯色面板、无阴影与极光，适合低配电脑或远程桌面" />
+                        <local:MyRadioBox Text="均衡" Height="22" local:SettingService.Key="UiGlassQuality" local:SettingService.Value="1" Grid.Column="2" ToolTip="保留玻璃质感，减少光斑与阴影开销" />
+                        <local:MyRadioBox Text="画质" Height="22" local:SettingService.Key="UiGlassQuality" local:SettingService.Value="2" Grid.Column="3" ToolTip="完整极光背景与柔和投影" />
+                    </Grid>
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard x:Name="CardMusic" Margin="0,0,0,15" Title="背景音乐">
                 <StackPanel Margin="25,42,25,20">
                     <Grid x:Name="PanMusicVolume" Visibility="Collapsed" Height="22" Margin="0,0,0,10">

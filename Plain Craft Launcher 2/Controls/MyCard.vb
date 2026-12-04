@@ -63,11 +63,14 @@ Public Class MyCard
 
     'UI 建立
     Public Sub New()
+        Dim ShadowRadius As Double = If(GlassQuality >= 2, 10, 5)
         MainChrome = New MyDropShadow With {
-            .Margin = New Thickness(-10, -10, -10, -10), .ShadowRadius = 10, .Opacity = DropShadowIdleOpacity, .CornerRadius = New CornerRadius(16)}
+            .Margin = New Thickness(-ShadowRadius, -ShadowRadius, -ShadowRadius, -ShadowRadius), .ShadowRadius = ShadowRadius,
+            .Opacity = If(GlassQuality >= 2, DropShadowIdleOpacity, DropShadowIdleOpacity * 0.6), .CornerRadius = New CornerRadius(18)}
         MainChrome.SetResourceReference(MyDropShadow.ColorProperty, "ColorObject1")
+        If GlassQuality = 0 Then MainChrome.Visibility = Visibility.Collapsed
         Children.Insert(0, MainChrome)
-        MainBorder = New Border With {.CornerRadius = New CornerRadius(16), .BorderThickness = New Thickness(1), .IsHitTestVisible = False}
+        MainBorder = New Border With {.CornerRadius = New CornerRadius(18), .BorderThickness = New Thickness(1), .IsHitTestVisible = False}
         MainBorder.SetResourceReference(Border.BackgroundProperty, "GlassCardFill")
         MainBorder.SetResourceReference(Border.BorderBrushProperty, "GlassCardBorder")
         Children.Insert(1, MainBorder)
@@ -145,7 +148,7 @@ Public Class MyCard
         Dim AniList As New List(Of AniData)
         If Not IsNothing(MainTextBlock) Then AniList.Add(AaColor(MainTextBlock, TextBlock.ForegroundProperty, "ColorBrush2", 90))
         If Not IsNothing(MainSwap) Then AniList.Add(AaColor(MainSwap, Shapes.Path.FillProperty, "ColorBrush2", 90))
-        AniList.AddRange({
+        If GlassQuality > 0 Then AniList.AddRange({
             AaColor(MainChrome, MyDropShadow.ColorProperty, "ColorObject4", 90),
             AaOpacity(MainChrome, DropShadowHoverOpacity - MainChrome.Opacity, 90)
         })
@@ -156,7 +159,7 @@ Public Class MyCard
         Dim AniList As New List(Of AniData)
         If Not IsNothing(MainTextBlock) Then AniList.Add(AaColor(MainTextBlock, TextBlock.ForegroundProperty, "ColorBrush1", 90))
         If Not IsNothing(MainSwap) Then AniList.Add(AaColor(MainSwap, Shapes.Path.FillProperty, "ColorBrush1", 90))
-        AniList.AddRange({
+        If GlassQuality > 0 Then AniList.AddRange({
             AaColor(MainChrome, MyDropShadow.ColorProperty, "ColorObject1", 90),
             AaOpacity(MainChrome, DropShadowIdleOpacity - MainChrome.Opacity, 90)
         })

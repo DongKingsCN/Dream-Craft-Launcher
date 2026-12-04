@@ -9,7 +9,7 @@
             <TranslateTransform x:Name="TransformPos" X="0" Y="40" />
         </TransformGroup>
     </Grid.RenderTransform>
-    <Border Name="PanBorder" CornerRadius="20" Background="{StaticResource GlassPanelFill}" BorderBrush="{StaticResource GlassStroke}" BorderThickness="1">
+    <Border Name="PanBorder" CornerRadius="26" Background="{StaticResource GlassPanelFill}" BorderBrush="{StaticResource GlassStroke}" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect Color="{DynamicResource ColorObject1}" BlurRadius="30" ShadowDepth="8" RenderingBias="Performance" Opacity="0.3" x:Name="EffectShadow" />
         </Border.Effect>

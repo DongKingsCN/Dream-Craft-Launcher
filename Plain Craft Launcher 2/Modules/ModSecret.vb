@@ -64,6 +64,9 @@ Friend Module ModSecret
     Public ColorHue As Integer = 210, ColorSat As Integer = 85, ColorLightAdjust As Integer = 0, ColorHueTopbarDelta As OneOf(Of Integer, Integer()) = 0
     Public ThemeDontClick As Integer = 0
 
+    '液态玻璃性能等级：0 省电、1 均衡、2 画质
+    Public GlassQuality As Integer = 1
+
     Public Sub ThemeRefresh(Optional NewTheme As Integer = -1)
         Try
             If ThemeNow = NewTheme AndAlso NewTheme >= 0 Then Return
@@ -101,6 +104,7 @@ Friend Module ModSecret
             Application.Current.Resources("ColorObject8") = CType(Color8, Color)
             Application.Current.Resources("ColorObjectBg0") = CType(ColorBg0, Color)
             Application.Current.Resources("ColorObjectBg1") = CType(ColorBg1, Color)
+            ApplyGlassQualityResources()
             ThemeRefreshMain()
         Catch ex As Exception
             Logger.Error(ex, "刷新主题颜色失败", LogBehavior.Toast)
@@ -112,41 +116,190 @@ Friend Module ModSecret
             If Not FrmMain.IsLoaded Then Return
             '顶部条背景：半透明主题色玻璃
             Dim Deltas = ColorHueTopbarDelta.Switch(Function(d) New Integer() {-d, 0, d}, Function(d) d)
+            Dim TitleAlpha As Integer = If(GlassQuality = 0, 255, 238)
             Dim TitleBrush = New LinearGradientBrush With {.EndPoint = New Point(1, 0), .StartPoint = New Point(0, 0)}
-            TitleBrush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor(238, New MyColor().FromHSL2(ColorHue + Deltas(0), ColorSat * 0.9, 54 + ColorLightAdjust))})
-            TitleBrush.GradientStops.Add(New GradientStop With {.Offset = 0.5, .Color = New MyColor(238, New MyColor().FromHSL2(ColorHue + Deltas(1), ColorSat * 0.9, 60 + ColorLightAdjust))})
-            TitleBrush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor(238, New MyColor().FromHSL2(ColorHue + Deltas(2), ColorSat * 0.9, 54 + ColorLightAdjust))})
+            TitleBrush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor(TitleAlpha, New MyColor().FromHSL2(ColorHue + Deltas(0), ColorSat * 0.9, 54 + ColorLightAdjust))})
+            TitleBrush.GradientStops.Add(New GradientStop With {.Offset = 0.5, .Color = New MyColor(TitleAlpha, New MyColor().FromHSL2(ColorHue + Deltas(1), ColorSat * 0.9, 60 + ColorLightAdjust))})
+            TitleBrush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor(TitleAlpha, New MyColor().FromHSL2(ColorHue + Deltas(2), ColorSat * 0.9, 54 + ColorLightAdjust))})
             TitleBrush.Freeze()
             FrmMain.PanTitle.Background = TitleBrush
 
             '左侧栏：玻璃面板
-            Dim SidebarBrush = New LinearGradientBrush With {.EndPoint = New Point(0, 1), .StartPoint = New Point(0, 0)}
-            SidebarBrush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = Color.FromArgb(168, 255, 255, 255)})
-            SidebarBrush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = Color.FromArgb(112, 255, 255, 255)})
-            SidebarBrush.Freeze()
-            FrmMain.RectLeftBackground.Background = SidebarBrush
+            If GlassQuality = 0 Then
+                FrmMain.RectLeftBackground.Background = New SolidColorBrush(Color.FromRgb(248, 250, 253))
+            Else
+                Dim SidebarBrush = New LinearGradientBrush With {.EndPoint = New Point(0, 1), .StartPoint = New Point(0, 0)}
+                SidebarBrush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = Color.FromArgb(168, 255, 255, 255)})
+                SidebarBrush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = Color.FromArgb(112, 255, 255, 255)})
+                SidebarBrush.Freeze()
+                FrmMain.RectLeftBackground.Background = SidebarBrush
+            End If
 
             '主页面背景：浅色极光壁纸
-            If Settings.Get(Of Boolean)("UiBackgroundColorful") Then
-                FrmMain.Aurora1.Fill = CreateAuroraBrush(0.12, 0.08, 1.05, New MyColor(220, New MyColor().FromHSL2(ColorHue, 78, 81)))
-                FrmMain.Aurora2.Fill = CreateAuroraBrush(0.88, 0.18, 0.95, New MyColor(190, New MyColor().FromHSL2(ColorHue + 42, 72, 84)))
-                FrmMain.Aurora3.Fill = CreateAuroraBrush(0.78, 0.96, 1.0, New MyColor(165, New MyColor().FromHSL2(ColorHue - 48, 70, 86)))
-                FrmMain.Aurora4.Fill = CreateAuroraBrush(0.32, 1.02, 0.85, New MyColor(140, New MyColor().FromHSL2(ColorHue + 88, 62, 89)))
+            If GlassQuality = 0 Then
+                FrmMain.PanAurora.Visibility = Visibility.Collapsed
+                FrmMain.Aurora1.Fill = Nothing
+                FrmMain.Aurora2.Fill = Nothing
+                FrmMain.Aurora3.Fill = Nothing
+                FrmMain.Aurora4.Fill = Nothing
+                FrmMain.PanForm.Background = New SolidColorBrush(Color.FromRgb(245, 247, 251))
+            ElseIf Settings.Get(Of Boolean)("UiBackgroundColorful") Then
+                FrmMain.PanAurora.Visibility = Visibility.Visible
+                FrmMain.Aurora1.Fill = CreateAuroraBrush(0.12, 0.08, 1.05, New MyColor(210, New MyColor().FromHSL2(ColorHue, 78, 81)))
+                FrmMain.Aurora2.Fill = CreateAuroraBrush(0.88, 0.18, 0.95, New MyColor(180, New MyColor().FromHSL2(ColorHue + 42, 72, 84)))
+                If GlassQuality >= 2 Then
+                    FrmMain.Aurora3.Fill = CreateAuroraBrush(0.78, 0.96, 1.0, New MyColor(155, New MyColor().FromHSL2(ColorHue - 48, 70, 86)))
+                    FrmMain.Aurora4.Fill = CreateAuroraBrush(0.32, 1.02, 0.85, New MyColor(130, New MyColor().FromHSL2(ColorHue + 88, 62, 89)))
+                Else
+                    FrmMain.Aurora3.Fill = Nothing
+                    FrmMain.Aurora4.Fill = Nothing
+                End If
                 Dim BaseBrush = New LinearGradientBrush With {.EndPoint = New Point(0.2, 1), .StartPoint = New Point(0.8, 0)}
                 BaseBrush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = Color.FromRgb(248, 251, 255)})
                 BaseBrush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = Color.FromRgb(233, 241, 252)})
                 BaseBrush.Freeze()
                 FrmMain.PanForm.Background = BaseBrush
             Else
+                FrmMain.PanAurora.Visibility = Visibility.Collapsed
                 FrmMain.Aurora1.Fill = Nothing
                 FrmMain.Aurora2.Fill = Nothing
                 FrmMain.Aurora3.Fill = Nothing
                 FrmMain.Aurora4.Fill = Nothing
-                FrmMain.PanForm.Background = New MyColor(245, 246, 249)
-                FrmMain.PanForm.Background.Freeze()
+                FrmMain.PanForm.Background = New SolidColorBrush(Color.FromRgb(245, 246, 249))
             End If
         End Sub)
     End Sub
+
+    ''' <summary>
+    ''' 根据电脑配置与设置选择液态玻璃的性能等级。
+    ''' </summary>
+    Public Sub DetectGlassQuality()
+        Try
+            Dim Manual As Integer = Settings.Get(Of Integer)("UiGlassQuality")
+            If Manual >= 0 AndAlso Manual <= 2 Then
+                GlassQuality = Manual
+                Logger.Info($"界面性能等级（手动）：{GlassQuality}")
+                Return
+            End If
+        Catch
+        End Try
+        Try
+            Dim Tier As Integer = CInt(RenderCapability.Tier >> 16)
+            Dim Cores As Integer = Environment.ProcessorCount
+            Dim RamGB As Double = My.Computer.Info.TotalPhysicalMemory / 1073741824.0
+            If SystemParameters.IsRemoteSession OrElse Tier <= 1 OrElse Cores < 4 OrElse RamGB < 4 Then
+                GlassQuality = 0
+            ElseIf Tier >= 2 AndAlso Cores >= 8 AndAlso RamGB >= 8 Then
+                GlassQuality = 2
+            Else
+                GlassQuality = 1
+            End If
+            Logger.Info($"界面性能等级：{GlassQuality}（GPU Tier {Tier}，CPU {Cores} 核，内存 {Math.Round(RamGB, 1)} GB）")
+        Catch ex As Exception
+            Logger.Warn(ex, "检测界面性能等级失败，使用均衡模式")
+            GlassQuality = 1
+        End Try
+    End Sub
+
+    ''' <summary>
+    ''' 设置改变后重新检测性能等级并刷新材质。
+    ''' </summary>
+    Public Sub RefreshGlassQuality()
+        DetectGlassQuality()
+        ThemeRefresh()
+    End Sub
+
+    ''' <summary>
+    ''' 根据性能等级替换玻璃材质资源；低配使用纯色、无渐变，减少合成开销。
+    ''' </summary>
+    Private Sub ApplyGlassQualityResources()
+        Try
+            Select Case GlassQuality
+                Case 0
+                    SetGlassBrush("GlassRim", New SolidColorBrush(Color.FromArgb(90, 255, 255, 255)))
+                    SetGlassBrush("GlassCardFill", New SolidColorBrush(Color.FromArgb(242, 247, 250, 253)))
+                    SetGlassBrush("GlassCardBorder", New SolidColorBrush(Color.FromArgb(100, 255, 255, 255)))
+                    SetGlassBrush("GlassPanelFill", New SolidColorBrush(Color.FromArgb(252, 250, 252, 255)))
+                    SetGlassBrush("GlassPopupFill", New SolidColorBrush(Color.FromRgb(252, 253, 255)))
+                    SetGlassBrush("GlassTooltipFill", New SolidColorBrush(Color.FromRgb(252, 253, 255)))
+                    SetGlassBrush("GlassButtonFill", New SolidColorBrush(Color.FromArgb(224, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonFillHover", New SolidColorBrush(Color.FromArgb(244, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonBorderHighlight", New SolidColorBrush(Color.FromArgb(72, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonInnerShadow", New SolidColorBrush(Color.FromArgb(24, 87, 113, 140)))
+                    SetGlassBrush("GlassTitleSheen", New SolidColorBrush(Colors.Transparent))
+                Case 1
+                    SetGlassBrush("GlassRim", MakeGlassGradient(
+                        New GradientStop With {.Offset = 0, .Color = Color.FromArgb(204, 255, 255, 255)},
+                        New GradientStop With {.Offset = 0.42, .Color = Color.FromArgb(77, 255, 255, 255)},
+                        New GradientStop With {.Offset = 0.72, .Color = Color.FromArgb(0, 255, 255, 255)},
+                        New GradientStop With {.Offset = 1, .Color = Color.FromArgb(51, 255, 255, 255)}))
+                    SetGlassBrush("GlassCardFill", New LinearGradientBrush(
+                        New GradientStopCollection(New List(Of GradientStop) From {
+                            New GradientStop(Color.FromArgb(184, 255, 255, 255), 0),
+                            New GradientStop(Color.FromArgb(112, 255, 255, 255), 0.45),
+                            New GradientStop(Color.FromArgb(84, 255, 255, 255), 1)
+                        }), New Point(0, 0), New Point(0, 1)))
+                    SetGlassBrush("GlassCardBorder", MakeGlassGradient(
+                        New GradientStop With {.Offset = 0, .Color = Color.FromArgb(217, 255, 255, 255)},
+                        New GradientStop With {.Offset = 1, .Color = Color.FromArgb(51, 255, 255, 255)}))
+                    SetGlassBrush("GlassPanelFill", New LinearGradientBrush(
+                        New GradientStopCollection(New List(Of GradientStop) From {
+                            New GradientStop(Color.FromArgb(240, 255, 255, 255), 0),
+                            New GradientStop(Color.FromArgb(227, 255, 255, 255), 1)
+                        }), New Point(0, 0), New Point(0, 1)))
+                    SetGlassBrush("GlassPopupFill", New SolidColorBrush(Color.FromArgb(250, 255, 255, 255)))
+                    SetGlassBrush("GlassTooltipFill", New SolidColorBrush(Color.FromArgb(250, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonFill", New SolidColorBrush(Color.FromArgb(120, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonFillHover", New SolidColorBrush(Color.FromArgb(179, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonBorderHighlight", New SolidColorBrush(Color.FromArgb(128, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonInnerShadow", New SolidColorBrush(Color.FromArgb(40, 87, 113, 140)))
+                    SetGlassBrush("GlassTitleSheen", New SolidColorBrush(Colors.Transparent))
+                Case Else
+                    SetGlassBrush("GlassRim", MakeGlassGradient(
+                        New GradientStop With {.Offset = 0, .Color = Color.FromArgb(230, 255, 255, 255)},
+                        New GradientStop With {.Offset = 0.42, .Color = Color.FromArgb(102, 255, 255, 255)},
+                        New GradientStop With {.Offset = 0.72, .Color = Color.FromArgb(0, 255, 255, 255)},
+                        New GradientStop With {.Offset = 1, .Color = Color.FromArgb(77, 255, 255, 255)}))
+                    SetGlassBrush("GlassCardFill", New LinearGradientBrush(
+                        New GradientStopCollection(New List(Of GradientStop) From {
+                            New GradientStop(Color.FromArgb(166, 255, 255, 255), 0),
+                            New GradientStop(Color.FromArgb(128, 255, 255, 255), 0.45),
+                            New GradientStop(Color.FromArgb(94, 255, 255, 255), 1)
+                        }), New Point(0, 0), New Point(0, 1)))
+                    SetGlassBrush("GlassCardBorder", MakeGlassGradient(
+                        New GradientStop With {.Offset = 0, .Color = Color.FromArgb(242, 255, 255, 255)},
+                        New GradientStop With {.Offset = 0.45, .Color = Color.FromArgb(140, 255, 255, 255)},
+                        New GradientStop With {.Offset = 1, .Color = Color.FromArgb(61, 255, 255, 255)}))
+                    SetGlassBrush("GlassPanelFill", New LinearGradientBrush(
+                        New GradientStopCollection(New List(Of GradientStop) From {
+                            New GradientStop(Color.FromArgb(230, 255, 255, 255), 0),
+                            New GradientStop(Color.FromArgb(217, 255, 255, 255), 1)
+                        }), New Point(0, 0), New Point(0, 1)))
+                    SetGlassBrush("GlassPopupFill", New SolidColorBrush(Color.FromArgb(247, 255, 255, 255)))
+                    SetGlassBrush("GlassTooltipFill", New SolidColorBrush(Color.FromArgb(240, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonFill", New SolidColorBrush(Color.FromArgb(107, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonFillHover", New SolidColorBrush(Color.FromArgb(166, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonBorderHighlight", New SolidColorBrush(Color.FromArgb(153, 255, 255, 255)))
+                    SetGlassBrush("GlassButtonInnerShadow", New SolidColorBrush(Color.FromArgb(46, 87, 113, 140)))
+                    SetGlassBrush("GlassTitleSheen", New SolidColorBrush(Colors.Transparent))
+            End Select
+        Catch ex As Exception
+            Logger.Warn(ex, "应用界面性能等级资源失败")
+        End Try
+    End Sub
+
+    Private Sub SetGlassBrush(Key As String, Value As Brush)
+        If Value.CanFreeze Then Value.Freeze()
+        Application.Current.Resources(Key) = Value
+    End Sub
+
+    Private Function MakeGlassGradient(ParamArray Stops As GradientStop()) As LinearGradientBrush
+        Dim Brush As New LinearGradientBrush With {.StartPoint = New Point(0, 0), .EndPoint = New Point(1, 1)}
+        For Each Stop As GradientStop In Stops
+            Brush.GradientStops.Add(Stop)
+        Next
+        Return Brush
+    End Function
 
     ''' <summary>
     ''' 生成一个用于极光壁纸的径向渐变光斑。
@@ -208,6 +361,15 @@ Friend Module ModSecret
 
     Public ServerLoader As New LoaderTask(Of Integer, Integer)("PCL 配置更新", Sub() Logger.Info("该版本中不包含更新通知功能……"), Priority:=ThreadPriority.BelowNormal) With
         {.ReloadTimeout = 1000 * 60 * 60} '超时 1 小时
+
+    ''' <summary>
+    ''' 开源版没有官方在线配置，这里提供一份可用的联机回退配置。
+    ''' EasyTier 使用公共节点；下载源为 EasyTier 官方 GitHub Release。
+    ''' </summary>
+    Friend Function CreateFallbackServerConfig() As JObject
+        Const Json As String = "{""Link"":{""EasyTierVersion"":1,""Argument"":""--no-tun"",""Downloads"":[""https://github.com/EasyTier/EasyTier/releases/download/v2.6.4/easytier-windows-{arch}-v2.6.4.zip""],""DiscoverPeerId"":94,""DiscoverPeer"":""tcp://mc1.easytier.cn:55558"",""Peers"":[""tcp://mc1.easytier.cn:55558"",""tcp://public.easytier.cn:11010"",""udp://public.easytier.cn:11010""],""RandomPeer"":2,""MandatoryPeers"":[],""PeersBlackList"":[]}}"
+        Return JObject.Parse(Json)
+    End Function
 
 #End Region
 
