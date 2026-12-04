@@ -8,9 +8,7 @@
             <ScaleTransform />
         </Border.RenderTransform>
         <Grid>
-            <!-- 仅保留 1px 内缘高光与下缘暗线，避免整块泛光 -->
-            <Border x:Name="PanHighlight" CornerRadius="17" BorderThickness="0,1,0,0" BorderBrush="{StaticResource GlassButtonBorderHighlight}" Margin="1,1,1,0" IsHitTestVisible="False" />
-            <Border x:Name="PanInnerShadow" CornerRadius="17" BorderThickness="0,0,0,1" BorderBrush="{StaticResource GlassButtonInnerShadow}" Margin="1,0,1,1" IsHitTestVisible="False" />
+            <!-- 只保留 PanFore 的 1px 渐变描边，避免内层出现多余的椭圆轮廓 -->
             <TextBlock TextOptions.TextFormattingMode="Display" SnapsToDevicePixels="True" TextTrimming="None" HorizontalAlignment="Center" x:Name="LabText" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Foreground="{DynamicResource ColorBrush1}" FontSize="13" IsHitTestVisible="False">
                 <TextBlock.RenderTransform>
                     <ScaleTransform />

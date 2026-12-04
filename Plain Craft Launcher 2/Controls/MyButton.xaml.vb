@@ -78,10 +78,7 @@ Public Class MyButton
         End If
     End Sub
     Private Sub Button_SizeChanged() Handles Me.SizeChanged
-        Dim Radius As Double = Math.Max(6, ActualHeight / 2)
-        PanFore.CornerRadius = New CornerRadius(Radius)
-        PanHighlight.CornerRadius = New CornerRadius(Math.Max(5, Radius - 1))
-        PanInnerShadow.CornerRadius = New CornerRadius(Math.Max(5, Radius - 1))
+        PanFore.CornerRadius = New CornerRadius(Math.Max(6, ActualHeight / 2))
     End Sub
 
     '自定义事件

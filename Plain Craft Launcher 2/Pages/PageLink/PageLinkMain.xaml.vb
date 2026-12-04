@@ -476,10 +476,21 @@ Public Class PageLinkMain
         If FileUtils.Exists(PathEasyTier & "EasyTier.zip") Then
             '解压
             Dim ExtractPath As String = RequestTaskTempFolder()
-            'FileUtils.ExtractToDirectory(PathEasyTier & "EasyTier.zip", ExtractPath,
-            '    progressHandler:=Sub(Percentage) Task.Progress = Percentage * 0.05)
-            DirectoryUtils.Copy(DirectoryUtils.EnumerateDirectories(ExtractPath, True).First, PathEasyTier)
+            FileUtils.ExtractToDirectory(PathEasyTier & "EasyTier.zip", ExtractPath)
+            '官方 EasyTier 压缩包既可能直接把文件放在根目录，也可能套一层文件夹，这里按 easytier-core.exe 定位
+            Dim CoreFile As String = Nothing
+            For Each File As String In DirectoryUtils.EnumerateFiles(ExtractPath, True)
+                If Path.GetFileName(File).Equals("easytier-core.exe", StringComparison.OrdinalIgnoreCase) Then
+                    CoreFile = File
+                    Exit For
+                End If
+            Next
+            If CoreFile Is Nothing Then Throw New Exception("联机模块压缩包中未找到 easytier-core.exe")
+            Dim SourceDir As String = Path.GetDirectoryName(CoreFile)
+            DirectoryUtils.Copy(SourceDir, PathEasyTier)
             '重命名
+            FileUtils.Delete(PathEasyTier & "联机模块.exe")
+            FileUtils.Delete(PathEasyTier & "联机模块 CLI.exe")
             FileUtils.Move(PathEasyTier & "easytier-core.exe", PathEasyTier & "联机模块.exe")
             FileUtils.Move(PathEasyTier & "easytier-cli.exe", PathEasyTier & "联机模块 CLI.exe")
             '清理
@@ -900,9 +911,41 @@ ForcedPass:
     ''' 若在加载完成后连续获取失败 3 次，则会强制断开连接。
     ''' </summary>
     Private RefreshPeerLoader As New LoaderTask(Of Integer, List(Of Peer))("EasyTier CLI", AddressOf RefreshPeer)
+    ''' <summary>
+    ''' 同步调用 EasyTier CLI 并获取输出。
+    ''' </summary>
+    Private Function RunCli(Arguments As String, Timeout As Integer) As String
+        Try
+            Dim Info As New ProcessStartInfo With {
+                .FileName = PathEasyTier & "联机模块 CLI.exe",
+                .Arguments = Arguments,
+                .UseShellExecute = False,
+                .CreateNoWindow = True,
+                .RedirectStandardOutput = True,
+                .RedirectStandardError = True,
+                .StandardOutputEncoding = Encoding.UTF8,
+                .StandardErrorEncoding = Encoding.UTF8
+            }
+            Using P As Process = Process.Start(Info)
+                If P Is Nothing Then Return ""
+                Dim Output As String = P.StandardOutput.ReadToEnd()
+                If Not P.WaitForExit(Timeout) Then
+                    Try
+                        P.Kill()
+                    Catch
+                    End Try
+                End If
+                If String.IsNullOrWhiteSpace(Output) Then Output = P.StandardError.ReadToEnd()
+                Return Output
+            End Using
+        Catch ex As Exception
+            Logger.Warn(ex, "调用联机模块 CLI 失败")
+            Return ""
+        End Try
+    End Function
     Private Sub RefreshPeer()
         Try
-            Dim CliResult = "" 'StartProcessAndGetOutput(PathEasyTier & "联机模块 CLI.exe", $"-o json -p 127.0.0.1:{RPCPort} peer", 2000, Encoding:=Encoding.UTF8, PrintLog:=False)
+            Dim CliResult = RunCli($"-o json -p 127.0.0.1:{RPCPort} peer", 2500)
             '解析
             If Not CliResult.Contains("lat_ms") Then Throw New Exception("CLI 调用失败：" & vbCrLf & CliResult)
             If GetUuid() Mod If(ModeDebug, 23, 103) = 0 Then Logger.Info($"CLI 输出抽样：{vbCrLf}{CliResult}")
