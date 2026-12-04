@@ -228,25 +228,10 @@ Friend Module ModSecret
                     SetGlassBrush("GlassButtonInnerShadow", New SolidColorBrush(Color.FromArgb(24, 87, 113, 140)))
                     SetGlassBrush("GlassTitleSheen", New SolidColorBrush(Colors.Transparent))
                 Case 1
-                    SetGlassBrush("GlassRim", MakeGlassGradient(
-                        New GradientStop With {.Offset = 0, .Color = Color.FromArgb(204, 255, 255, 255)},
-                        New GradientStop With {.Offset = 0.42, .Color = Color.FromArgb(77, 255, 255, 255)},
-                        New GradientStop With {.Offset = 0.72, .Color = Color.FromArgb(0, 255, 255, 255)},
-                        New GradientStop With {.Offset = 1, .Color = Color.FromArgb(51, 255, 255, 255)}))
-                    SetGlassBrush("GlassCardFill", New LinearGradientBrush(
-                        New GradientStopCollection(New List(Of GradientStop) From {
-                            New GradientStop(Color.FromArgb(184, 255, 255, 255), 0),
-                            New GradientStop(Color.FromArgb(112, 255, 255, 255), 0.45),
-                            New GradientStop(Color.FromArgb(84, 255, 255, 255), 1)
-                        }), New Point(0, 0), New Point(0, 1)))
-                    SetGlassBrush("GlassCardBorder", MakeGlassGradient(
-                        New GradientStop With {.Offset = 0, .Color = Color.FromArgb(217, 255, 255, 255)},
-                        New GradientStop With {.Offset = 1, .Color = Color.FromArgb(51, 255, 255, 255)}))
-                    SetGlassBrush("GlassPanelFill", New LinearGradientBrush(
-                        New GradientStopCollection(New List(Of GradientStop) From {
-                            New GradientStop(Color.FromArgb(240, 255, 255, 255), 0),
-                            New GradientStop(Color.FromArgb(227, 255, 255, 255), 1)
-                        }), New Point(0, 0), New Point(0, 1)))
+                    SetGlassBrush("GlassRim", DiagonalGlass4(204, 77, 0, 51))
+                    SetGlassBrush("GlassCardFill", VerticalGlass3(184, 112, 84))
+                    SetGlassBrush("GlassCardBorder", DiagonalGlass3(217, 140, 51))
+                    SetGlassBrush("GlassPanelFill", VerticalGlass2(240, 227))
                     SetGlassBrush("GlassPopupFill", New SolidColorBrush(Color.FromArgb(250, 255, 255, 255)))
                     SetGlassBrush("GlassTooltipFill", New SolidColorBrush(Color.FromArgb(250, 255, 255, 255)))
                     SetGlassBrush("GlassButtonFill", New SolidColorBrush(Color.FromArgb(120, 255, 255, 255)))
@@ -255,26 +240,10 @@ Friend Module ModSecret
                     SetGlassBrush("GlassButtonInnerShadow", New SolidColorBrush(Color.FromArgb(40, 87, 113, 140)))
                     SetGlassBrush("GlassTitleSheen", New SolidColorBrush(Colors.Transparent))
                 Case Else
-                    SetGlassBrush("GlassRim", MakeGlassGradient(
-                        New GradientStop With {.Offset = 0, .Color = Color.FromArgb(230, 255, 255, 255)},
-                        New GradientStop With {.Offset = 0.42, .Color = Color.FromArgb(102, 255, 255, 255)},
-                        New GradientStop With {.Offset = 0.72, .Color = Color.FromArgb(0, 255, 255, 255)},
-                        New GradientStop With {.Offset = 1, .Color = Color.FromArgb(77, 255, 255, 255)}))
-                    SetGlassBrush("GlassCardFill", New LinearGradientBrush(
-                        New GradientStopCollection(New List(Of GradientStop) From {
-                            New GradientStop(Color.FromArgb(166, 255, 255, 255), 0),
-                            New GradientStop(Color.FromArgb(128, 255, 255, 255), 0.45),
-                            New GradientStop(Color.FromArgb(94, 255, 255, 255), 1)
-                        }), New Point(0, 0), New Point(0, 1)))
-                    SetGlassBrush("GlassCardBorder", MakeGlassGradient(
-                        New GradientStop With {.Offset = 0, .Color = Color.FromArgb(242, 255, 255, 255)},
-                        New GradientStop With {.Offset = 0.45, .Color = Color.FromArgb(140, 255, 255, 255)},
-                        New GradientStop With {.Offset = 1, .Color = Color.FromArgb(61, 255, 255, 255)}))
-                    SetGlassBrush("GlassPanelFill", New LinearGradientBrush(
-                        New GradientStopCollection(New List(Of GradientStop) From {
-                            New GradientStop(Color.FromArgb(230, 255, 255, 255), 0),
-                            New GradientStop(Color.FromArgb(217, 255, 255, 255), 1)
-                        }), New Point(0, 0), New Point(0, 1)))
+                    SetGlassBrush("GlassRim", DiagonalGlass4(230, 102, 0, 77))
+                    SetGlassBrush("GlassCardFill", VerticalGlass3(166, 128, 94))
+                    SetGlassBrush("GlassCardBorder", DiagonalGlass3(242, 140, 61))
+                    SetGlassBrush("GlassPanelFill", VerticalGlass2(230, 217))
                     SetGlassBrush("GlassPopupFill", New SolidColorBrush(Color.FromArgb(247, 255, 255, 255)))
                     SetGlassBrush("GlassTooltipFill", New SolidColorBrush(Color.FromArgb(240, 255, 255, 255)))
                     SetGlassBrush("GlassButtonFill", New SolidColorBrush(Color.FromArgb(107, 255, 255, 255)))
@@ -293,11 +262,35 @@ Friend Module ModSecret
         Application.Current.Resources(Key) = Value
     End Sub
 
-    Private Function MakeGlassGradient(ParamArray Stops As GradientStop()) As LinearGradientBrush
+    Private Function DiagonalGlass4(A0 As Integer, A1 As Integer, A2 As Integer, A3 As Integer) As LinearGradientBrush
         Dim Brush As New LinearGradientBrush With {.StartPoint = New Point(0, 0), .EndPoint = New Point(1, 1)}
-        For Each Stop As GradientStop In Stops
-            Brush.GradientStops.Add(Stop)
-        Next
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A0, 255, 255, 255), 0))
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A1, 255, 255, 255), 0.42))
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A2, 255, 255, 255), 0.72))
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A3, 255, 255, 255), 1))
+        Return Brush
+    End Function
+
+    Private Function DiagonalGlass3(A0 As Integer, A1 As Integer, A2 As Integer) As LinearGradientBrush
+        Dim Brush As New LinearGradientBrush With {.StartPoint = New Point(0, 0), .EndPoint = New Point(1, 1)}
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A0, 255, 255, 255), 0))
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A1, 255, 255, 255), 0.45))
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A2, 255, 255, 255), 1))
+        Return Brush
+    End Function
+
+    Private Function VerticalGlass3(A0 As Integer, A1 As Integer, A2 As Integer) As LinearGradientBrush
+        Dim Brush As New LinearGradientBrush With {.StartPoint = New Point(0, 0), .EndPoint = New Point(0, 1)}
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A0, 255, 255, 255), 0))
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A1, 255, 255, 255), 0.45))
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A2, 255, 255, 255), 1))
+        Return Brush
+    End Function
+
+    Private Function VerticalGlass2(A0 As Integer, A1 As Integer) As LinearGradientBrush
+        Dim Brush As New LinearGradientBrush With {.StartPoint = New Point(0, 0), .EndPoint = New Point(0, 1)}
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A0, 255, 255, 255), 0))
+        Brush.GradientStops.Add(New GradientStop(Color.FromArgb(A1, 255, 255, 255), 1))
         Return Brush
     End Function
 

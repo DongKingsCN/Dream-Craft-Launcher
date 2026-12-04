@@ -56,10 +56,22 @@ jobs:
     - name: Build
       shell: pwsh
       run: |
+        $log = Join-Path $env:RUNNER_TEMP "build.log"
         msbuild "Plain Craft Launcher 2\Plain Craft Launcher 2.vbproj" `
           -p:Configuration=${{ matrix.configuration }} `
           -verbosity:minimal `
-          -m
+          -m 2>&1 | Tee-Object -FilePath $log
+        $code = $LASTEXITCODE
+        if ($code -ne 0) {
+          Get-Content $log |
+            Where-Object { $_ -match 'error (BC|MSB|CS)[0-9]+' -or $_ -match ': error ' } |
+            Select-Object -First 30 |
+            ForEach-Object {
+              $line = ($_ -replace "`r", "").Trim()
+              if ($line) { Write-Host "::error::$line" }
+            }
+          exit $code
+        }
 
     - name: Collect Artifact
       shell: pwsh

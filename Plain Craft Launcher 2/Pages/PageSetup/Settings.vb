@@ -138,7 +138,7 @@ Public Class Settings
         New Setting("UiLauncherLogo", True),
         New Setting("UiLauncherEmail", False),
         New Setting("UiBackgroundColorful", True, OnChanged:=Sub() ThemeRefresh()), '不传入参数
-        New Setting("UiGlassQuality", -1, OnChanged:=AddressOf RefreshGlassQuality), '液态玻璃性能：-1 自动，0 省电，1 均衡，2 画质
+        New Setting("UiGlassQuality", -1, OnChanged:=Sub(v) RefreshGlassQuality()), '液态玻璃性能：-1 自动，0 省电，1 均衡，2 画质
         New Setting("UiBackgroundOpacity", 1000, OnChanged:=AddressOf FormMain.UpdateBackgroundAndTitleBar),
         New Setting("UiBackgroundBlur", 0, OnChanged:=AddressOf FormMain.UpdateBackgroundAndTitleBar),
         New Setting("UiBackgroundSuit", 0, OnChanged:=AddressOf FormMain.UpdateBackgroundAndTitleBar),
