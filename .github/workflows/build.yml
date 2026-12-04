@@ -1,21 +1,39 @@
 name: Build
+
 on:
   push:
     paths:
       - 'Plain Craft Launcher 2/**'
+      - 'PCLCS/**'
+      - 'MeloongCore/**'
       - '.github/workflows/**'
   pull_request:
     paths:
       - 'Plain Craft Launcher 2/**'
+      - 'PCLCS/**'
+      - 'MeloongCore/**'
       - '.github/workflows/**'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
 jobs:
   build:
-    name: Build
+    name: Build (${{ matrix.configuration }})
     runs-on: windows-latest
-    strategy:  
-      matrix:  
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
         configuration: [Debug, Release]
 
     steps:
@@ -24,47 +42,44 @@ jobs:
       with:
         fetch-depth: 1
 
-    - name: Clone MeloongCore
-      run: |
-        git clone https://github.com/Meloong-Git/MeloongCore.git MeloongCore --depth 1
-
-    - name: Set Describe
-      shell: bash
-      run: |
-        describe=`git describe --tags --always`
-        echo "describe=$describe" >> $GITHUB_ENV
-
-    - name: Setup MSBuild.exe
+    - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v2
       with:
         msbuild-architecture: x64
-    
-    - name: Update Help
-      run: |
-        Set-Location ..
-        git clone https://github.com/LTCatt/PCL2Help.git -b master --single-branch --depth 1
-        Set-Location PCL2Help
-        Remove-Item -Path *.* -Recurse -Force
-        Compress-Archive -Path .\* -DestinationPath .\Help.zip
-        Copy-Item -Path .\Help.zip -Destination "${{ GITHUB.WORKSPACE }}\Plain Craft Launcher 2\Resources\Help.zip" -Force
-        Set-Location ..
-        Remove-Item PCL2Help -Recurse -Force
-        Set-Location ${{ GITHUB.WORKSPACE }}
 
-    - name: Replace
-      run: |
-        (gc "Plain Craft Launcher 2\Modules\ModSecret.vb") -replace 'Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "")', 'Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "${{ secrets.CLIENT_ID }}")' | Out-File "Plain Craft Launcher 2\Modules\ModSecret.vb"
-        (gc "Plain Craft Launcher 2\Modules\ModSecret.vb") -replace 'Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), "")', 'Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), "${{ secrets.CURSEFORGE_API_KEY }}")' | Out-File "Plain Craft Launcher 2\Modules\ModSecret.vb"
-        (gc "Plain Craft Launcher 2\Modules\Base\ModBase.vb") -replace 'Public Const CommitHash As String = ""', 'Public Const CommitHash As String = "${{ github.sha }}"' | Out-File "Plain Craft Launcher 2\Modules\Base\ModBase.vb"
-        
+    # MeloongCore 与 PCLCS 已随仓库提交，不再在线 clone 子模块。
+    # 内置帮助使用仓库中的 Resources\Help.zip，不再在线重建。
     - name: Restore NuGet Packages
+      shell: pwsh
       run: dotnet restore PCLCS\PCLCS.csproj
 
     - name: Build
-      run: msbuild "Plain Craft Launcher 2\Plain Craft Launcher 2.vbproj" -p:Configuration=${{ matrix.configuration }}
+      shell: pwsh
+      run: |
+        msbuild "Plain Craft Launcher 2\Plain Craft Launcher 2.vbproj" `
+          -p:Configuration=${{ matrix.configuration }} `
+          -verbosity:minimal `
+          -m
 
-    - name: Upload a Build Artifact
+    - name: Collect Artifact
+      shell: pwsh
+      run: |
+        $candidates = @(
+          "Plain Craft Launcher 2\bin\Plain Craft Launcher 2.exe",
+          "Plain Craft Launcher 2\obj\${{ matrix.configuration }}\Plain Craft Launcher 2.exe"
+        )
+        $exe = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if (-not $exe) {
+          throw "未找到构建产物。候选路径：`n$($candidates -join "`n")"
+        }
+        New-Item -ItemType Directory -Force artifact | Out-Null
+        Copy-Item -LiteralPath $exe "artifact\PCL2-${{ matrix.configuration }}.exe" -Force
+        Get-Item "artifact\PCL2-${{ matrix.configuration }}.exe" | Format-List Name,Length,LastWriteTime
+
+    - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: ${{ matrix.configuration }} ${{ env.describe }}
-        path: Plain Craft Launcher 2\obj\${{ matrix.configuration }}\Plain Craft Launcher 2.exe
+        name: PCL2-${{ matrix.configuration }}
+        path: artifact\
+        if-no-files-found: error
+        retention-days: 30
