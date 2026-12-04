@@ -69,8 +69,9 @@ Friend Module ModSecret
 
     Public Sub ThemeRefresh(Optional NewTheme As Integer = -1)
         Try
-            If ThemeNow = NewTheme AndAlso NewTheme >= 0 Then Return
+            Dim ThemeId As Integer = If(NewTheme >= 0, NewTheme, Settings.Get(Of Integer)("UiLauncherTheme"))
             If NewTheme >= 0 Then ThemeNow = NewTheme
+            ApplyThemePreset(ThemeId)
 
             Color1 = New MyColor().FromHSL2(ColorHue, ColorSat * 0.2, 25 + ColorLightAdjust * 0.3)
             Color2 = New MyColor().FromHSL2(ColorHue, ColorSat, 45 + ColorLightAdjust)
@@ -110,6 +111,47 @@ Friend Module ModSecret
             Logger.Error(ex, "刷新主题颜色失败", LogBehavior.Toast)
         End Try
     End Sub
+    ''' <summary>
+    ''' 将主题编号映射为具体的色相、饱和度与明度偏移。
+    ''' </summary>
+    Private Sub ApplyThemePreset(ThemeId As Integer)
+        Select Case ThemeId
+            Case 0 ' 龙猫蓝
+                ColorHue = 210 : ColorSat = 85 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 0
+            Case 1 ' 甜柠青
+                ColorHue = 180 : ColorSat = 72 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 0
+            Case 2 ' 小草绿
+                ColorHue = 120 : ColorSat = 62 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 0
+            Case 3 ' 菠萝黄
+                ColorHue = 45 : ColorSat = 82 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 0
+            Case 4 ' 橡木棕
+                ColorHue = 28 : ColorSat = 52 : ColorLightAdjust = -4 : ColorHueTopbarDelta = 0
+            Case 5 ' 玄素黑
+                ColorHue = 210 : ColorSat = 10 : ColorLightAdjust = -22 : ColorHueTopbarDelta = 0
+            Case 6 ' 铁杆粉
+                ColorHue = 330 : ColorSat = 72 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 0
+            Case 7 ' 神秘紫
+                ColorHue = 270 : ColorSat = 68 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 0
+            Case 8 ' 秋仪金
+                ColorHue = 38 : ColorSat = 66 : ColorLightAdjust = -4 : ColorHueTopbarDelta = 0
+            Case 9 ' 活跃橙
+                ColorHue = 24 : ColorSat = 88 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 0
+            Case 10 ' 跳票红
+                ColorHue = 0 : ColorSat = 78 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 0
+            Case 11 ' 极客蓝
+                ColorHue = 200 : ColorSat = 48 : ColorLightAdjust = -12 : ColorHueTopbarDelta = 0
+            Case 12 ' 滑稽彩
+                ColorHue = RandomInteger(0, 359) : ColorSat = 88 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 20
+            Case 13 ' 欧皇彩
+                ColorHue = RandomInteger(0, 359) : ColorSat = 92 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 15
+            Case Else ' 自定义
+                ColorHue = Settings.Get(Of Integer)("UiLauncherHue")
+                ColorSat = Settings.Get(Of Integer)("UiLauncherSat")
+                ColorLightAdjust = Settings.Get(Of Integer)("UiLauncherLight")
+                ColorHueTopbarDelta = Settings.Get(Of Integer)("UiLauncherDelta")
+        End Select
+    End Sub
+
     Public Sub ThemeRefreshMain()
         RunInUi(
         Sub()
@@ -360,7 +402,7 @@ Friend Module ModSecret
     ''' EasyTier 使用公共节点；下载源为 EasyTier 官方 GitHub Release。
     ''' </summary>
     Friend Function CreateFallbackServerConfig() As JObject
-        Const Json As String = "{""Link"":{""EasyTierVersion"":1,""Argument"":""--no-tun"",""Downloads"":[""https://github.com/EasyTier/EasyTier/releases/download/v2.6.4/easytier-windows-{arch}-v2.6.4.zip""],""DiscoverPeerId"":94,""DiscoverPeer"":""tcp://mc1.easytier.cn:55558"",""Peers"":[""tcp://mc1.easytier.cn:55558"",""tcp://public.easytier.cn:11010"",""udp://public.easytier.cn:11010""],""RandomPeer"":2,""MandatoryPeers"":[],""PeersBlackList"":[]}}"
+        Const Json As String = "{""Link"":{""EasyTierVersion"":1,""Argument"":""--no-tun"",""Downloads"":[""https://github.com/EasyTier/EasyTier/releases/download/v2.6.4/easytier-windows-{arch}-v2.6.4.zip""],""DiscoverPeerId"":94,""DiscoverPeer"":""tcp://mc1.easytier.cn:55558"",""Peers"":[""tcp://mc1.easytier.cn:55558"",""tcp://public.easytier.cn:11010"",""udp://public.easytier.cn:11010"",""tcp://public.easytier.top:11010"",""udp://public.easytier.top:11010""],""RandomPeer"":2,""MandatoryPeers"":[],""PeersBlackList"":[]}}"
         Return JObject.Parse(Json)
     End Function
 

@@ -604,6 +604,25 @@ Public Class PageLinkMain
     '''   0：作为加入者，但邀请码未提供发现节点 ID，使用回退发现节点。
     '''   >0：作为加入者，根据 ID 选择对应的发现节点；如果没有，使用回退发现节点。
     ''' </summary>
+    ''' <summary>
+    ''' 获取公共节点列表。EasyTier 社区节点的证书可能不被系统信任，这里仅对该请求跳过证书校验，并在结束后恢复。
+    ''' </summary>
+    Private Function RequestNodeList(ByRef IsFallbackRawList As Boolean) As JObject
+        Dim OldCallback = ServicePointManager.ServerCertificateValidationCallback
+        Try
+            ServicePointManager.ServerCertificateValidationCallback = Function(sender, cert, chain, errors) True
+            Try
+                Return NetRequestByClient("https://uptime.easytier.cn/api/nodes?page=1&per_page=1000", RequireJson:=True).DeserializeJson()
+            Catch exx As Exception
+                Logger.Warn(exx, "从源站获取节点列表失败，将使用 CDN 缓存")
+                IsFallbackRawList = True
+                Return NetRequestByClient("https://easytier.meloong.com/?page=1&per_page=1000", RequireJson:=True).DeserializeJson()
+            End Try
+        Finally
+            ServicePointManager.ServerCertificateValidationCallback = OldCallback
+        End Try
+    End Function
+
     Private Function GetTargetPeers() As List(Of String)
         Dim FinalPeers As New List(Of String), FinalDiscoverID As Integer = -1
         Dim FallbackDiscoverID = ServerConfig("Link")("DiscoverPeerId").ToObject(Of Integer)
@@ -612,13 +631,7 @@ Public Class PageLinkMain
             '从 API 获取节点列表
             Dim RawNodes As JObject
             Dim IsFallbackRawList As Boolean = False
-            Try
-                RawNodes = NetRequestByClient("https://uptime.easytier.cn/api/nodes?page=1&per_page=1000", RequireJson:=True).DeserializeJson()
-            Catch exx As Exception
-                Logger.Warn(exx, "从源站获取节点列表失败，将使用 CDN 缓存")
-                RawNodes = NetRequestByClientRetry("https://easytier.meloong.com/?page=1&per_page=1000", RequireJson:=True).DeserializeJson()
-                IsFallbackRawList = True
-            End Try
+            RawNodes = RequestNodeList(IsFallbackRawList)
             '分析节点列表
             Dim Nodes As New List(Of JObject) '负载会添加在 load 字段上
             Dim BlackList As List(Of String) = ServerConfig("Link")("PeersBlackList").Select(Function(p) p.ToString).ToList()
