@@ -1026,8 +1026,18 @@ Retry:
                 Logger.Warn(ex, "微软登录第 4 步汇报 429")
                 Throw New Exception("$登录尝试太过频繁，请等待几分钟后再试！")
             ElseIf ex.StatusCode = HttpStatusCode.Forbidden Then
-                Logger.Warn(ex, "微软登录第 4 步汇报 403")
-                Throw New Exception("$当前 IP 的登录尝试异常。" & vbCrLf & "如果你使用了 VPN 或加速器，请把它们关掉或更换节点后再试！")
+                Dim Body As String = If(ex.Response, "")
+                Logger.Warn(ex, "微软登录第 4 步汇报 403，响应：" & If(Body.Length > 800, Body.Substring(0, 800), Body))
+                If Body.ContainsIgnoreCase("Invalid app registration") OrElse Body.ContainsIgnoreCase("AppRegInfo") Then
+                    Throw New Exception("$当前 Microsoft Client ID 未被 Minecraft Services 加入 AppID 白名单。" & vbCrLf &
+                                        "这不是账号或 IP 的问题，请为这个应用提交 AppID 审核后再登录：" & vbCrLf &
+                                        "https://help.minecraft.net/hc/en-us/articles/16254801392141")
+                ElseIf Body.ContainsIgnoreCase("The request is blocked") OrElse Body.ContainsIgnoreCase("Cloudflare") OrElse Body.ContainsIgnoreCase("<html") Then
+                    Throw New Exception("$当前 IP 被 Minecraft Services 的防护拦截（HTTP 403）。" & vbCrLf & "如果你使用了 VPN 或加速器，请把它们关掉或更换节点后再试！")
+                Else
+                    Throw New Exception("$Minecraft 登录接口返回 403。" & vbCrLf & "常见原因是 Client ID 未通过 Minecraft AppID 白名单，或当前 IP 被拦截。" & vbCrLf &
+                                        "服务器返回：" & If(Body = "", "（空）", If(Body.Length > 300, Body.Substring(0, 300), Body)))
+                End If
             ElseIf ex.StatusCode = HttpStatusCode.ServiceUnavailable Then
                 Logger.Warn(ex, "微软登录第 4 步汇报 503")
                 Throw New Exception("$Mojang 服务器出现问题，请稍后再试。" & vbCrLf & "你的网络是正常的，PCL 也是正常的，是 Mojang 出问题了……")
